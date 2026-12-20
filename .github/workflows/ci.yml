@@ -57,9 +57,17 @@ jobs:
       - name: Birim ve entegrasyon testleri (gerçek PostgreSQL, RLS dahil)
         run: npm test
 
+      # The service is PostgreSQL 16; a newer pg_restore can emit settings it does not support.
+      - name: PostgreSQL 16 yedekleme araçlarını seç
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client-16
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+
       - name: Geri yükleme tatbikatı (yedek al, taze veritabanına geri yükle, veri/yapı/RLS karşılaştır)
         run: |
           pg_dump --version
+          pg_restore --version
           bash scripts/restore-drill.sh
 
       - name: Lisans denetimi (yalnızca izinli lisanslar)
